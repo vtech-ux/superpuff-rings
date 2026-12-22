@@ -39,7 +39,8 @@ I used the K2 Campaign~5 and 18 long-cadence light curves of HIP~41378~f \citep{
 Q1--17 long-cadence light curve of Kepler-51~b \citep{Borucki2010}. Around each transit I masked the other planets,
 divided out a quadratic fitted out of transit, fitted the transit's mid-time (Kepler-51~b shows timing variations up
 to 39~minutes), and stacked the transits. Kepler-51~b's 29 transits were binned to 5~minutes, giving 266 and 354
-points, with errors from the out-of-transit scatter.
+points, with errors from the out-of-transit scatter. For uniformity I used long cadence for both planets; fitting the
+1-minute C18 transit of HIP~41378~f is left for future work.
 
 Light curves come from ExoRingPy~0.1.0, which integrates the limb-darkened star over the sky-plane outlines of
 planet and rings (agreement with \texttt{batman} \citep{Kreidberg2015} $<$0.01~ppm, and with \texttt{pyPplusS}
@@ -53,12 +54,17 @@ $\mathcal{U}(-90^\circ, 90^\circ)$. Evidences and posteriors come from \texttt{d
 
 The rings improve the best fit by only $\Delta\chi^2 = 0.8$ and 1.0, and the Bayes factors are
 $\ln K = \ln(Z_\mathrm{rings}/Z_\mathrm{sphere}) = -1.93 \pm 0.33$ and $-1.80 \pm 0.31$: weak evidence for the
-sphere \citep{Kass1995}, driven by the Occam penalty of four ring parameters. Both best fits leave
-$\chi^2/N \approx 1.4$, so the errors are underestimated and these values are indicative; neither rules rings out.
+sphere \citep{Kass1995}, driven by the Occam penalty of four ring parameters. The best fits leave
+$\chi^2/N \approx 1.3$--1.4, but reweighting the posterior samples with errors inflated to $\chi^2/N \approx 1$
+gives $\ln K = -1.79$ and $-1.81$; correlated noise is not tested. Neither value rules rings out. The
+$K = 1.51$ ($\ln K \approx +0.4$) of \citet{Akinsanmi2020} differs because it used the short-cadence C18 transit
+and different ring priors.
 
 The ringed posteriors are bimodal (Figure~\ref{fig:main}e, f). About 80\% and 83\% of their mass is a small planet,
 $R_p = 4.2$ and $3.3\,R_\oplus$, with rings reaching $\approx$2.4 and 3.9\,$R_p$ (the HIP~41378~f mode resembles
-the ring of \citealt{Akinsanmi2020}). The rest is a sphere-sized planet whose ring barely affects the transit.
+the ring of \citealt{Akinsanmi2020}). For Kepler-51~b, 83\% of small-mode samples have $r_\mathrm{out} > 3.8\,R_p$,
+against the prior's edge at $4\,R_p$, so that mode is prior-limited. The rest is a sphere-sized planet whose ring
+barely affects the transit.
 With published masses the small planets have densities of 0.9--1.9 and 0.5--1.0~g~cm$^{-3}$, ordinary for
 sub-Neptunes.
 
@@ -66,9 +72,11 @@ Ring particles at these planets' equilibrium temperatures ($\approx$290 and 540~
 and opaque material far beyond the fluid Roche limit, $2.46\,R_p(\rho_p/\rho_\mathrm{part})^{1/3}$, should
 accrete into moons. For Kepler-51~b, at most 2\% of small-mode samples have rings inside the limit for any mass
 and any particle density from 0.9 to 3~g~cm$^{-3}$, consistent with \citet{Zuluaga2026}. For HIP~41378~f the
-answer depends on mass and composition. At 12\,$M_\oplus$ almost no samples fit for particles denser than ice.
-At 25\,$M_\oplus$ \citep{Grouffal2026} 1\%, 10\%, 41\% and 83\% fit for particle densities of 3, 2.5, 2 and
-1.5~g~cm$^{-3}$. The Roche argument therefore rules out ringed Kepler-51~b but only disfavors ringed HIP~41378~f.
+answer depends on mass and composition. At 12\,$M_\oplus$ only 2\% of samples fit for particles of
+1.5~g~cm$^{-3}$ (48\% for ice). At 25\,$M_\oplus$ \citep{Grouffal2026} 1\%, 10\%, 41\% and 83\% fit for particle
+densities of 3, 2.5, 2 and 1.5~g~cm$^{-3}$. Assuming such rings would form moons, the Roche argument strongly
+disfavors the small-planet ringed solution for Kepler-51~b (compact, moderately tilted rings remain possible;
+\citealt{Zuluaga2026}) and only weakly disfavors it for HIP~41378~f.
 
 The models differ mainly at ingress and egress, in features lasting minutes (Figure~\ref{fig:main}c, d), so
 1-minute cadence is the natural test. For the difference between a small-mode draw and a random sphere draw, one
@@ -77,18 +85,20 @@ $300 \pm 60$~ppm. That comparison is unfair to the sphere, which would be refitt
 sphere (mid-time, $b$, $a/R_\star$, limb darkening, radius) to noise-free 1-minute ringed transits from 40
 small-mode draws shrinks the median peak difference from 120 to 28~ppm (HIP~41378~f) and from 395 to 263~ppm
 (Kepler-51~b). The required noise falls to $38^{+9}_{-21}$ and $186^{+29}_{-33}$~ppm. Independent priors on limb
-darkening ($\pm0.05$) and $a/R_\star$ (2\%) help little (42 and 212~ppm). At 300~ppm per minute, roughly K2's
-precision for HIP~41378~f, one transit gives only 0.3--0.8$\sigma$ (1.1--2.3$\sigma$ with the priors), consistent
+darkening ($\pm0.05$) and $a/R_\star$ (2\%) help little (42 and 212~ppm). Strictly, four extra parameters need
+$\Delta\chi^2 \approx 37$ for $5\sigma$, so these thresholds are slightly optimistic. At 300~ppm per minute, K2's
+C5 precision for HIP~41378~f (C18: $\sim$470~ppm), one transit gives only 0.3--0.8$\sigma$ (1.1--2.3$\sigma$ with the priors), consistent
 with the inconclusive short-cadence result of \citet{Akinsanmi2020}. Kepler-51~b needs about nine times Kepler's
 per-minute precision.
 
 \section{Conclusions}
 
 Kepler and K2 long-cadence photometry cannot distinguish rings from a puffy sphere for either planet. The Roche
-limit rules out the ringed small-planet solution for Kepler-51~b, but for HIP~41378~f it only disfavors rings made of
-particles denser than $\sim$2~g~cm$^{-3}$. A refitted sphere absorbs most of the ring signature of HIP~41378~f
-and about 40\% of Kepler-51~b's, so photometric ring tests need up to five times better precision than
-fixed-model comparisons suggest. For HIP~41378~f that means $\sim$40~ppm per minute, roughly ten times better than K2,
+limit strongly disfavors the small-planet ringed solution for Kepler-51~b. For HIP~41378~f at 25\,$M_\oplus$ it
+only disfavors rings made of particles denser than $\sim$2~g~cm$^{-3}$. A refitted sphere absorbs most of the ring
+signature of HIP~41378~f and about 40\% of Kepler-51~b's, so photometric ring tests need up to five times better
+precision than fixed-model comparisons suggest. For HIP~41378~f that means $\sim$40~ppm per minute, about eight
+times better than K2's C5 precision,
 so ring tests should not rest on fixed-model forecasts. Data, code and posterior samples are at
 \url{https://github.com/vtech-ux/superpuff-rings}.
 %% TODO at submission: make the repository public, archive it on Zenodo, and cite the DOI here.
@@ -98,8 +108,9 @@ so ring tests should not rest on fixed-model forecasts. Data, code and posterior
 \includegraphics[width=\linewidth]{rnaas_figure.pdf}
 \caption{Left: HIP~41378~f; right: Kepler-51~b. (a, b) Stacked photometry (gray; black: binned) with the
 maximum-likelihood sphere (orange) and best small-planet ringed model (blue, dashed). (c, d) Ringed minus sphere
-at 1-minute cadence, against the best-fit sphere (faint) and against a sphere refitted to the ringed curve
-(solid). (e, f) Posteriors on the planet's own radius ($R_\star = 1.30$ and $0.94\,R_\odot$).
+at 1-minute cadence for the best small-planet solution, against the best-fit sphere (faint) and against a sphere
+refitted to the ringed curve (solid). For HIP~41378~f the refit absorbs this solution almost entirely; medians over
+40 draws are given in the text. (e, f) Posteriors on the planet's own radius ($R_\star = 1.30$ and $0.94\,R_\odot$).
 \label{fig:main}}
 \end{figure}
 
