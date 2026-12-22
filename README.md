@@ -9,7 +9,7 @@ It is a Bayesian comparison of two explanations for two very-low-density planets
 | HIP 41378 f | K2 C5 + C18, 2 transits | −1.93 ± 0.33 | 4.2 R⊕ (80% of posterior) |
 | Kepler-51 b | Kepler Q1–17, 29 transits | −1.80 ± 0.31 | 3.3 R⊕ (83% of posterior) |
 
-For both planets the data mildly favour the sphere. The best fits leave χ²/N ≈ 1.4, so treat these Bayes factors as indicative. For Kepler-51 b the ringed solutions need rings beyond the Roche limit. For HIP 41378 f at 25 M⊕ the rings fit inside the limit if the particles are less dense than about 2 g cm⁻³.
+For both planets the data mildly favour the sphere. The best fits leave χ²/N ≈ 1.3–1.4. Inflating the errors so χ²/N ≈ 1 gives ln K = −1.82 for both planets (`reweight_errors.py`), but correlated noise is not tested. For Kepler-51 b the small-planet ringed solution needs rings beyond the Roche limit. For HIP 41378 f the verdict depends on mass and particle density: at 25 M⊕ the rings fit inside the limit if the particles are less dense than about 2 g cm⁻³, but at 12 M⊕ almost none fit for particles of 1.5 g cm⁻³.
 
 The forecast asks how precise a single 1-minute-cadence transit must be to separate the models at 5σ:
 
@@ -34,9 +34,10 @@ python run_inference.py                       # nested sampling + MCMC (many hou
 python analyze.py                             # evidence, densities, Roche limits, figures
 python forecast.py                            # refit forecast -> results/forecast_refit.json (slow)
 python make_rnaas_figure.py                   # the summary figure
+python reweight_errors.py                     # ln K with inflated error bars -> results/reweight_errors.json
 ```
 
-The repository already contains every sampling output and the forecast results. You can skip `run_inference.py` and `forecast.py` and run `analyze.py` and `make_rnaas_figure.py` directly.
+The repository already contains every sampling output and the forecast results. You can skip `run_inference.py` and `forecast.py` and run `analyze.py`, `make_rnaas_figure.py` and `reweight_errors.py` directly.
 
 `run_inference.py` also supports likelihoods with a jitter term (`lc_jitter`, `sc_jitter`) and a Gaussian-process term (`sc_gp`). The `sc_*` runs need short-cadence data from `python prepare_data.py --cadence best`. The note does not use these runs.
 
