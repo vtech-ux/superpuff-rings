@@ -2,6 +2,8 @@
 
 This repository contains the analysis code, data and results for the research note *Refitting Hides the Rings: Testing Ringed Super-puff Models for HIP 41378 f and Kepler-51 b*.
 
+Archived on Zenodo: [10.5281/zenodo.25545673](https://doi.org/10.5281/zenodo.25545673).
+
 It is a Bayesian comparison of two explanations for two very-low-density planets. One is a puffy, ringless sphere. The other is a smaller planet with opaque rings. Light curves are computed with [ExoRingPy](https://pypi.org/project/exoringpy/) ([docs](https://exoringpy.vercel.app/)).
 
 | Target | Data | ln K (rings / sphere) | Ringed-mode planet radius |
