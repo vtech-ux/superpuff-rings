@@ -25,7 +25,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run_inference as R  # noqa: E402
 
-FIG = HERE / "figures"
+FIG = R.FIGURES
+FIG.mkdir(parents=True, exist_ok=True)
 R_SUN_IN_R_EARTH = 109.08
 M_EARTH_G = 5.972e27
 R_EARTH_CM = 6.371e8
@@ -39,13 +40,12 @@ SYSTEMS = {
         ("Libby-Roberts et al. 2020", 3.69, 1.7)]},
 }
 RING_PARTICLE_DENSITY = {"ice": 0.92, "rock": 3.0}  # g/cm^3
+PARTICLE_DENSITY_GRID = (0.92, 1.5, 2.0, 2.5, 3.0)  # g/cm^3, for the Roche test of the small-planet mode
 ROCHE_COEFF = 2.456  # fluid Roche limit: a_R = 2.456 R_p (rho_p / rho_particle)^(1/3)
 
 
 def posterior_models(key, ringed, mcmc, n=1):
-    t, f, e, meta = R.load(key)
-    post = bayes.Posterior(R.base_model(key, meta, ringed), t, f, e, R.priors_for(key, ringed))
-    return post, (t, f, e, meta)
+    return R.make_posterior(key, ringed)
 
 
 def density(rp_ratio, r_star, mass, mass_sd, rng):
@@ -70,10 +70,9 @@ def analyse(key):
     out = {"target": key}
     res = {}
     for ringed in (False, True):
-        name = f"{key}_{'rings' if ringed else 'sphere'}"
-        mpath = R.RESULTS / f"{name}_mcmc.npz"
+        mpath = R.result_path(key, ringed, "mcmc")
         res[ringed] = {
-            "nested": bayes.NestedResult.load(R.RESULTS / f"{name}_nested.npz"),
+            "nested": bayes.NestedResult.load(R.result_path(key, ringed)),
             "mcmc": bayes.MCMCResult.load(mpath) if mpath.exists() else None,
         }
     post_s, (t, f, e, meta) = posterior_models(key, False, res[False]["mcmc"])
@@ -90,6 +89,11 @@ def analyse(key):
     out["delta_chi2"] = 2 * (zr.max_log_like - zs.max_log_like)
     out["BIC_sphere"], out["BIC_rings"] = zs.bic, zr.bic
     out["n_points"] = int(t.size)
+    out["run"] = R.RUN_NAME
+    for post, z, label in ((post_s, zs, "sphere"), (post_r, zr, "rings")):
+        resid = post.flux - post.predict(z.best)
+        out[f"chi2_best_{label}"] = float(np.sum((resid / post.flux_err) ** 2))
+        out[f"chi2_best_{label}_with_fitted_noise"] = float(np.sum(resid**2 / post.variances(z.best)))
 
     # ---------------------------------------------------------------- MCMC cross-check (posteriors come from nested sampling)
     for ringed, label in ((False, "sphere"), (True, "rings")):
@@ -110,6 +114,9 @@ def analyse(key):
     rp_r = r_samples[:, names_r.index("rp")]
     out["params_sphere"] = {n: pct(s_samples[:, k]) for k, n in enumerate(post_s.names)}
     out["params_rings"] = {n: pct(r_samples[:, k]) for k, n in enumerate(names_r)}
+    small_all = rp_r < R.SMALL_MODE_CUT[key]
+    out["small_mode_fraction"] = float(small_all.mean())
+    out["params_rings_small_mode"] = {n: pct(r_samples[small_all, k]) for k, n in enumerate(names_r)}
 
     # ---------------------------------------------------------------- density & ring physics
     teq = sys_info["teff"] * math.sqrt(1 / (2 * np.median(r_samples[:, names_r.index("a")])))
@@ -126,11 +133,19 @@ def analyse(key):
             roche = ROCHE_COEFF * (rho_r / rho_part) ** (1 / 3)
             ok = np.isfinite(roche)
             entry[f"frac_rings_inside_roche_{material}"] = float(np.mean(r_out[ok] <= roche[ok]))
+        # The small-planet mode alone (the one that restores ordinary densities).
+        small = rp_r < R.SMALL_MODE_CUT[key]
+        entry["small_mode_radius_Rearth"] = pct(rr_e[small])
+        entry["small_mode_density"] = pct(rho_r[small])
+        entry["small_mode_frac_rings_inside_roche"] = {
+            str(rho_part): float(np.mean((r_out <= ROCHE_COEFF * (rho_r / rho_part) ** (1 / 3))[small & np.isfinite(rho_r)]))
+            for rho_part in PARTICLE_DENSITY_GRID}
         out["densities"].append(entry)
 
     # ---------------------------------------------------------------- what would distinguish them?
     best_s = post_s.build(zs.best)
     best_r = post_r.build(zr.best)
+    show_s, show_r = post_s.display(zs.best), post_r.display(zr.best)  # smooth curves for plotting
     tt = np.linspace(t.min(), t.max(), 4000)
     from dataclasses import replace
 
@@ -145,13 +160,14 @@ def analyse(key):
     fig, axes = plt.subplots(3, 1, figsize=(8, 8), sharex=True, gridspec_kw={"height_ratios": [2.2, 1, 1]})
     hrs = t * 24
     axes[0].errorbar(hrs, f, yerr=e, fmt="o", ms=2.5, color=plotting.TEXT_2, alpha=0.45, elinewidth=0.5, label="Data")
-    axes[0].plot(tt * 24, best_s.light_curve(tt), color=plotting.PLAIN, linewidth=2, label="Best puffy sphere")
-    axes[0].plot(tt * 24, best_r.light_curve(tt), color=plotting.RINGED, linewidth=2, linestyle="--", label="Best ringed planet")
+    axes[0].plot(tt * 24, show_s.light_curve(tt), color=plotting.PLAIN, linewidth=2, label="Best puffy sphere")
+    axes[0].plot(tt * 24, show_r.light_curve(tt), color=plotting.RINGED, linewidth=2, linestyle="--", label="Best ringed planet")
     axes[0].set_ylabel("Relative flux")
     axes[0].legend(frameon=False, fontsize=9)
     axes[0].set_title(f"{meta['label']}: {meta['n_transits']} transits", loc="left", fontsize=10)
-    for ax, model, color, label in ((axes[1], best_s, plotting.PLAIN, "Sphere"), (axes[2], best_r, plotting.RINGED, "Rings")):
-        ax.errorbar(hrs, (f - model.light_curve(t)) * 1e6, yerr=e * 1e6, fmt="o", ms=2.5, color=color, alpha=0.6, elinewidth=0.5)
+    for ax, model, color, label in ((axes[1], post_s.predict(zs.best), plotting.PLAIN, "Sphere"),
+                                    (axes[2], post_r.predict(zr.best), plotting.RINGED, "Rings")):
+        ax.errorbar(hrs, (f - model) * 1e6, yerr=e * 1e6, fmt="o", ms=2.5, color=color, alpha=0.6, elinewidth=0.5)
         ax.axhline(0, color=plotting.TEXT_2, linewidth=0.8)
         ax.set_ylabel(f"{label} residual\n(ppm)")
     axes[2].set_xlabel("Hours from mid-transit")
