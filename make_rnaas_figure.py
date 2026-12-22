@@ -1,12 +1,14 @@
 """The single figure for the RNAAS note: data and fits, where the models differ, and the planet radius.
 
 Run after analyze.py:  python make_rnaas_figure.py
-Writes figures/rnaas_figure.pdf and figures/rnaas_figure.png
+Writes figures/[<run>/]rnaas_figure.pdf and .png
+
+The ringed curve is the best small-planet solution (rp/R* below run_inference.SMALL_MODE_CUT), the one the note
+discusses, not the global best fit, which can sit in the near-spherical ring mode.
 """
 
 import sys
 import warnings
-from dataclasses import replace
 from pathlib import Path
 
 import matplotlib
@@ -22,9 +24,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import analyze as A  # noqa: E402
 import run_inference as R  # noqa: E402
+import forecast as F  # noqa: E402
 
 TARGETS = ("hip41378f", "kepler51b")
-N_DRAWS = 60  # posterior draws used for the model-difference band
+N_SMALL_CANDIDATES = 1500  # small-mode samples searched for the best small-planet solution
+
+
+def best_small_mode(post, nested, key, rng):
+    rs = nested.samples
+    small = rs[rs[:, list(nested.names).index("rp")] < R.SMALL_MODE_CUT[key]]
+    if len(small) > N_SMALL_CANDIDATES:
+        small = small[rng.choice(len(small), N_SMALL_CANDIDATES, replace=False)]
+    return small[int(np.argmax([post.log_likelihood(th) for th in small]))]
 
 
 def binned(t, f, e, width_days):
@@ -43,14 +54,14 @@ def main():
     fig, axes = plt.subplots(3, 2, figsize=(7.1, 6.4), gridspec_kw={"height_ratios": [1.6, 1, 1]})
     rng = np.random.default_rng(1)
     for col, key in enumerate(TARGETS):
-        t, f, e, meta = R.load(key)
         post = {}
         nested = {}
         for ringed in (False, True):
-            name = f"{key}_{'rings' if ringed else 'sphere'}"
-            nested[ringed] = bayes.NestedResult.load(R.RESULTS / f"{name}_nested.npz")
-            post[ringed] = bayes.Posterior(R.base_model(key, meta, ringed), t, f, e, R.priors_for(key, ringed))
-        best_s, best_r = post[False].build(nested[False].best), post[True].build(nested[True].best)
+            nested[ringed] = bayes.NestedResult.load(R.result_path(key, ringed))
+            post[ringed], (t, f, e, meta) = R.make_posterior(key, ringed)
+        theta_r = best_small_mode(post[True], nested[True], key, rng)
+        best_s, best_r = post[False].build(nested[False].best), post[True].build(theta_r)
+        show_s, show_r = post[False].display(nested[False].best), post[True].display(theta_r)
         ln_k = nested[True].log_z - nested[False].log_z
 
         # (a) data and best fits
@@ -59,33 +70,35 @@ def main():
         ax.plot(t * 24, f, "o", ms=1.6, color=plotting.TEXT_2, alpha=0.35, mec="none", label="Data")
         tb, fb, eb = binned(t, f, e, (60 if key == "hip41378f" else 30) / 1440)
         ax.errorbar(tb * 24, fb, eb, fmt="o", ms=3, color=plotting.TEXT, elinewidth=0.8, capsize=0, label="Binned")
-        ax.plot(tt * 24, best_s.light_curve(tt), color=plotting.PLAIN, lw=2, label="Puffy sphere")
-        ax.plot(tt * 24, best_r.light_curve(tt), color=plotting.RINGED, lw=2, ls="--", label="Planet + rings")
-        ax.set_title(f"{meta['label']} ({meta['n_transits']} transits)", loc="left")
-        ax.text(0.03, 0.42, f"ln K(rings/sphere) = {ln_k:+.1f}", transform=ax.transAxes, color=plotting.TEXT, ha="left")
+        ax.plot(tt * 24, show_s.light_curve(tt), color=plotting.PLAIN, lw=2, label="Puffy sphere")
+        ax.plot(tt * 24, show_r.light_curve(tt), color=plotting.RINGED, lw=2, ls="--", label="Planet + rings")
+        ax.set_title(f"{meta['label']} ({meta['n_transits']} transits), ln K = {ln_k:+.1f}", loc="left")
         ax.set_ylabel("Relative flux" if col == 0 else "")
         ax.set_xlabel("Hours from mid-transit")
         if col == 0:
-            ax.legend(frameon=False, loc="lower right")
+            ax.legend(frameon=False, loc="lower left")
 
-        # (b) ringed minus sphere, at 1-minute cadence, for posterior draws of each model
+        # (c, d) ringed minus sphere at 1-minute cadence: against the best-fit sphere, and against a sphere
+        # refitted to the noise-free 1-minute ringed curve (as in forecast.py)
         ax = axes[1, col]
-        t1 = np.arange(t.min(), t.max(), 1 / 1440)
-        fine = lambda m: replace(m, supersample=1, exposure_time=0.0)
-        diffs = []
-        for _ in range(N_DRAWS):
-            ps = nested[False].samples[rng.integers(len(nested[False].samples))]
-            pr = nested[True].samples[rng.integers(len(nested[True].samples))]
-            diffs.append(fine(post[True].build(pr)).light_curve(t1) - fine(post[False].build(ps)).light_curve(t1))
-        lo, hi = np.percentile(np.array(diffs) * 1e6, [16, 84], axis=0)
-        best_diff = (fine(best_r).light_curve(t1) - fine(best_s).light_curve(t1)) * 1e6
-        ax.fill_between(t1 * 24, lo, hi, color=plotting.RINGED, alpha=0.18, lw=0, label="68% of posterior draws")
-        ax.plot(t1 * 24, best_diff, color=plotting.RINGED, lw=2, label="Best fits")
+        F._init(key)
+        t1 = F._ctx["t1"]
+        tr = dict(zip(post[True].names, theta_r))
+        ring = F._curve(post[True], tr)
+        fixed = ring - F._curve(post[False], dict(zip(post[False].names, nested[False].best)))
+        starts = [np.array([tr["t0"], tr["b"], tr["a"], tr["q1"], tr["q2"], np.sqrt(1 - ring.min())]),
+                  np.array([dict(zip(post[False].names, nested[False].best))[n] for n in F.SPHERE])]
+        phi, _ = F._fit(ring, starts)
+        refit = ring - F._sphere(phi)
+        ax.plot(t1 * 24, fixed * 1e6, color=plotting.RINGED, lw=1.2, alpha=0.45, label="vs. best-fit sphere")
+        ax.plot(t1 * 24, refit * 1e6, color=plotting.RINGED, lw=2, label="vs. refitted sphere")
         ax.axhline(0, color=plotting.TEXT_2, lw=0.8)
         ax.set_ylabel("Rings − sphere (ppm)" if col == 0 else "")
         ax.set_xlabel("Hours from mid-transit (1-min cadence)")
-        if col == 0:
-            ax.legend(frameon=False, loc="lower right")
+        ax.legend(frameon=False, loc="upper left")
+        print(f"{key}: peak |diff| {np.abs(fixed).max() * 1e6:.0f} ppm vs best-fit sphere, "
+              f"{np.abs(refit).max() * 1e6:.0f} ppm after refit; rms ratio "
+              f"{np.sqrt(np.sum(refit**2) / np.sum(fixed**2)):.2f}")
 
         # (c) planet radius
         ax = axes[2, col]

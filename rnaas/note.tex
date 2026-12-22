@@ -1,156 +1,125 @@
-%% RNAAS submission draft. Compile with AASTeX 6.31 (e.g. the AAS Overleaf template).
+%% RNAAS submission. Compile with AASTeX 6.31 (e.g. the AAS Overleaf template).
+%% Limit: 1500 words including title, captions and references; abstract <= 150 words; one figure.
 \documentclass[RNAAS]{aastex631}
 
 \begin{document}
 
-\title{Rings or Puffy Spheres? Bayesian Evidence from Kepler and K2 Photometry of HIP~41378~f and Kepler-51~b}
+\title{Refitting Hides the Rings: Testing Ringed Super-puff Models for HIP~41378~f and Kepler-51~b}
 
 %% TODO: replace with your details
 \author[0000-0000-0000-0000]{Author Name}
 \affiliation{Affiliation}
 
 \begin{abstract}
-Super-puffs are planets whose masses and transit radii imply densities below $0.1$~g~cm$^{-3}$; one proposed
-explanation is that a smaller, denser planet is surrounded by opaque rings that enlarge its transit. We compare a
-ringless ``puffy sphere'' with a ``planet plus opaque rings'' model for HIP~41378~f (two K2 transits) and Kepler-51~b
-(29 Kepler transits), computing Bayesian evidence with nested sampling and light curves with the open-source,
-benchmarked code ExoRingPy. For both planets the data mildly favor the sphere ($\ln K = -1.9 \pm 0.3$ and
-$-1.8 \pm 0.3$), because the rings improve the best fit by only $\Delta\chi^2 \approx 1$ for four additional
-parameters. The dominant ringed solutions require planets of $4.3$ and $3.4\,R_\oplus$ with rings that extend well
-beyond the Roche limit for rocky particles. We show that the two models differ by $\sim$100--400~ppm in sharp features at
-ingress and egress, which 30-minute integrations smear out. For HIP~41378~f, a single transit observed at 1-minute
-cadence with K2-like precision would nearly decide between the models.
+Opaque rings around a smaller, denser planet could explain why super-puffs look so large. I compare a ringless
+sphere with a ringed planet for HIP~41378~f and Kepler-51~b using Kepler and K2 photometry and nested sampling. The
+evidence mildly favors the sphere ($\ln K \approx -1.9$ and $-1.8$). The dominant ringed solutions have planets of
+4.2 and $3.3\,R_\oplus$. Their rings lie beyond the Roche limit for Kepler-51~b, but for HIP~41378~f at
+25\,$M_\oplus$ they fit inside it for particles below $\sim$2~g~cm$^{-3}$. Fixed posterior draws suggest that one
+1-minute-cadence transit with 200--300~ppm per point would separate the models. A refitted sphere, however,
+absorbs much of the ring signature, and the required noise falls to $\sim$40~ppm (HIP~41378~f) and
+$\sim$190~ppm (Kepler-51~b). Fixed-model comparisons therefore overstate how easily photometry can rule out rings.
 \end{abstract}
 
-%% TODO: check keywords against the Unified Astronomy Thesaurus (https://astrothesaurus.org) before submitting
 \keywords{Exoplanets (498) --- Transit photometry (1709)}
 
 \section{Introduction}
 
 HIP~41378~f \citep{Vanderburg2016} and Kepler-51~b \citep{Masuda2014} have transit radii of $\sim$9 and
-$\sim$7\,$R_\oplus$, but masses of only $12$--$25\,M_\oplus$ \citep{Santerne2019, Grouffal2026} and
-$\sim$3.5--6.7\,$M_\oplus$ \citep{LibbyRoberts2020, Masuda2024}, respectively. Both have featureless or nearly
-featureless near-infrared transmission spectra \citep{LibbyRoberts2020, Alam2022}, consistent with high-altitude hazes but also with an
-opaque disk that has no atmosphere to absorb light. \citet{Piro2020} proposed that some super-puffs are ringed planets
-seen through an enlarged ``shadow'', and \citet{Akinsanmi2020} found that a ringed model of HIP~41378~f fits the K2 data
-about as well as a ringless one. \citet{Lu2025} showed that convergent migration could tilt HIP~41378~f and its rings to
-the high obliquity needed for a large transit depth. Here we test both planets in one framework, with identical priors
-for shared parameters, and ask what observations would settle the question.
+$\sim$7\,$R_\oplus$ but masses of only 12--25\,$M_\oplus$ \citep{Santerne2019, Grouffal2026} and
+3.5--6.7\,$M_\oplus$ \citep{LibbyRoberts2020, Masuda2024}. \citet{Piro2020} proposed that some super-puffs are
+smaller planets with opaque rings. \citet{Akinsanmi2020} found that a ringed model fits the K2 short-cadence transit
+of HIP~41378~f as well as a ringless one (Bayes factor $K = 1.51$), and \citet{Zuluaga2026} disfavored extended,
+opaque, high-obliquity rings around Kepler-51~b using asterodensity profiling. Here I analyze both planets in one
+framework and ask what photometry would decide between the models once the sphere is allowed to adjust.
 
 \section{Data and Models}
 
-We used the K2 Campaign~5 and 18 light curves of HIP~41378~f \citep{Howell2014} and the Kepler Q1--17 long-cadence
-light curve of Kepler-51~b \citep{Borucki2010}. Each transit was cut out, other planets' transits were masked, and a
-low-order polynomial fit to out-of-transit data was divided out. For Kepler-51~b, which shows transit timing
-variations of up to 35~minutes, we fitted each transit's mid-time and stacked the transits about it. The 29 transits
-were then binned to 5~minutes. Points beyond $5\sigma$ from a preliminary fit were clipped. Uncertainties come from
-the out-of-transit scatter. In total we used 266 points for HIP~41378~f and 354 binned points for Kepler-51~b.
+I used the K2 Campaign~5 and 18 long-cadence light curves of HIP~41378~f \citep{Howell2014} and the Kepler
+Q1--17 long-cadence light curve of Kepler-51~b \citep{Borucki2010}. Around each transit I masked the other planets,
+divided out a quadratic fitted out of transit, fitted the transit's mid-time (Kepler-51~b shows timing variations up
+to 39~minutes), and stacked the transits. Kepler-51~b's 29 transits were binned to 5~minutes, giving 266 and 354
+points, with errors from the out-of-transit scatter.
 
-Light curves were computed with ExoRingPy~0.1.0, which integrates the limb-darkened stellar intensity over the sky-plane
-shapes of the planet and rings using Green's theorem. Its ringless light curves agree with \texttt{batman}
-\citep{Kreidberg2015} to $<$0.01~ppm, and its ringed light curves agree with \texttt{pyPplusS} \citep{Rein2019} to
-0.13~ppm (quadratic limb darkening, 40 random systems). Model light curves were integrated over the 29.4-minute
-exposures using 5 (HIP~41378~f) or 7 (Kepler-51~b) sub-samples.
-
-Both models share the following free parameters and priors:
-\begin{itemize}
-\item mid-transit offset;
-\item impact parameter $b \sim \mathcal{U}(0,1)$;
-\item $a/R_\star$, with a Gaussian prior of 5\% width centered on Kepler's third law;
-\item quadratic limb darkening, with $q_1, q_2 \sim \mathcal{U}(0,1)$ \citep{Kipping2013};
-\item planet radius $R_p/R_\star \sim \mathcal{U}(0.01, 0.2)$.
-\end{itemize}
-The ringed model adds four parameters for opaque, flat rings:
-\begin{itemize}
-\item outer radius $\mathcal{U}(1.05, 4)\,R_p$;
-\item inner radius, set as a fraction $\mathcal{U}(0, 0.95)$ of the gap between the planet and the outer edge;
-\item ring inclination $\mathcal{U}(0^\circ, 89^\circ)$;
-\item sky position angle $\mathcal{U}(-90^\circ, 90^\circ)$.
-\end{itemize}
-Evidences $Z$ and posteriors come from nested sampling with \texttt{dynesty} \citep{Speagle2020}, using 500
-(ringed) or 300 (sphere) live points. For the sphere, an \texttt{emcee} \citep{ForemanMackey2013} run gives radii that
-agree with the nested samples to within $1\sigma$. For the ringed model the walkers mixed poorly across its multimodal
-posterior, so we report nested-sampling posteriors throughout.
+Light curves come from ExoRingPy~0.1.0, which integrates the limb-darkened star over the sky-plane outlines of
+planet and rings (agreement with \texttt{batman} \citep{Kreidberg2015} $<$0.01~ppm, and with \texttt{pyPplusS}
+\citep{Rein2019} 0.13~ppm), supersampled over the 29.4-minute exposures. Both models have a mid-time offset, impact
+parameter $b \sim \mathcal{U}(0,1)$, $a/R_\star$ with a 5\% Gaussian prior from Kepler's third law, limb darkening
+$q_1, q_2 \sim \mathcal{U}(0,1)$ \citep{Kipping2013} and $R_p/R_\star \sim \mathcal{U}(0.01, 0.2)$. The ringed model adds flat opaque rings with outer radius $\mathcal{U}(1.05, 4)\,R_p$, inner radius a
+fraction $\mathcal{U}(0, 0.95)$ of the gap, inclination $\mathcal{U}(0^\circ, 89^\circ)$ and position angle
+$\mathcal{U}(-90^\circ, 90^\circ)$. Evidences and posteriors come from \texttt{dynesty} \citep{Speagle2020}.
 
 \section{Results}
 
-Figure~\ref{fig:main} summarizes the comparison. Both models describe the data equally well by eye (panels a, b), and
-the rings improve the maximum likelihood by only $\Delta\chi^2 = 0.8$ (HIP~41378~f) and $1.0$ (Kepler-51~b). The
-Bayes factors are $\ln K = \ln(Z_\mathrm{rings}/Z_\mathrm{sphere}) = -1.93 \pm 0.33$ and $-1.80 \pm 0.31$. On the
-\citet{Kass1995} scale this is ``positive'' but weak evidence for the sphere. It reflects the Occam penalty of the ring
-parameters rather than a worse fit, so it depends on the ring priors and should not be read as ruling rings out.
+The rings improve the best fit by only $\Delta\chi^2 = 0.8$ and 1.0, and the Bayes factors are
+$\ln K = \ln(Z_\mathrm{rings}/Z_\mathrm{sphere}) = -1.93 \pm 0.33$ and $-1.80 \pm 0.31$: weak evidence for the
+sphere \citep{Kass1995}, driven by the Occam penalty of four ring parameters. Both best fits leave
+$\chi^2/N \approx 1.4$, so the errors are underestimated and these values are indicative; neither rules rings out.
 
-The ringed posteriors are bimodal (panels e, f). About 80\% (HIP~41378~f) and 83\% (Kepler-51~b) of the posterior mass
-is a small planet with wide rings:
-\begin{itemize}
-\item HIP~41378~f: $R_p = 4.3\,R_\oplus$, outer edge $\approx 2.4\,R_p$, inclination $\approx 31^\circ$ from face-on.
-\item Kepler-51~b: $R_p = 3.4\,R_\oplus$, outer edge $\approx 3.9\,R_p$, inclination $\approx 70^\circ$.
-\end{itemize}
-The rest of the posterior mass is a sphere-sized planet with a narrow or nearly edge-on ring that contributes little.
-With the published masses, the small-planet solutions imply densities of 0.8--1.7~g~cm$^{-3}$ (HIP~41378~f) and
-0.45--0.86~g~cm$^{-3}$ (Kepler-51~b). These are ordinary densities for sub-Neptunes, as the ring hypothesis intends.
+The ringed posteriors are bimodal (Figure~\ref{fig:main}e, f). About 80\% and 83\% of their mass is a small planet,
+$R_p = 4.2$ and $3.3\,R_\oplus$, with rings reaching $\approx$2.4 and 3.9\,$R_p$ (the HIP~41378~f mode resembles
+the ring of \citealt{Akinsanmi2020}). The rest is a sphere-sized planet whose ring barely affects the transit.
+With published masses the small planets have densities of 0.9--1.9 and 0.5--1.0~g~cm$^{-3}$, ordinary for
+sub-Neptunes.
 
-Physical plausibility, however, disfavors these solutions. The planets' equilibrium temperatures are $\approx$290~K and
-$\approx$540~K (zero albedo), so ring particles must be rocky \citep{Piro2020}. For rocky particles
-($\rho = 3$~g~cm$^{-3}$), the fluid Roche limit lies at 1.6--2.1\,$R_p$ (HIP~41378~f) and 1.3--1.6\,$R_p$
-(Kepler-51~b). Fewer than 1\% of ringed posterior samples, for any published mass, have rings that lie entirely
-inside it. Opaque material far outside the Roche limit is expected to accrete into moons rather than persist as a
-ring. Rings around Kepler-51~b would also have to reach nearly $4\,R_p$, the edge of our prior, which suggests that
-the data want an even larger occulting area.
+Ring particles at these planets' equilibrium temperatures ($\approx$290 and 540~K) must be rocky \citep{Piro2020},
+and opaque material far beyond the fluid Roche limit, $2.46\,R_p(\rho_p/\rho_\mathrm{part})^{1/3}$, should
+accrete into moons. For Kepler-51~b, at most 2\% of small-mode samples have rings inside the limit for any mass
+and any particle density from 0.9 to 3~g~cm$^{-3}$, consistent with \citet{Zuluaga2026}. For HIP~41378~f the
+answer depends on mass and composition. At 12\,$M_\oplus$ almost no samples fit for particles denser than ice.
+At 25\,$M_\oplus$ \citep{Grouffal2026} 1\%, 10\%, 41\% and 83\% fit for particle densities of 3, 2.5, 2 and
+1.5~g~cm$^{-3}$. The Roche argument therefore rules out ringed Kepler-51~b but only disfavors ringed HIP~41378~f.
 
-The ringed and spherical light curves differ mainly at ingress and egress, in features lasting minutes to tens of minutes
-(panels c, d). The difference is largest at 1-minute sampling. For pairs drawn from the small-planet ring mode and the
-sphere posterior, the peak difference is $110^{+50}_{-40}$~ppm (HIP~41378~f) and $390^{+100}_{-90}$~ppm (Kepler-51~b).
-A single transit separates them at $5\sigma$ if the white noise per 1-minute point is below $190^{+50}_{-50}$~ppm and
-$300^{+80}_{-60}$~ppm, respectively. The K2 photometry of HIP~41378~f already reaches the equivalent of $\approx$300~ppm
-per minute, so its long cadence, not its precision, is the main limit. One or two short-cadence transits of this
-bright star, e.g. with CHEOPS or a large ground-based telescope, should test the dominant ringed solution. For
-Kepler-51~b the requirement is about five times better than Kepler, which brings it within reach of JWST. These
-estimates assume white noise and fixed models. Correlated noise, stellar variability and refitting will raise the
-requirements. The near-spherical ring mode cannot be excluded by photometry of any precision, because its rings
-contribute almost nothing to the transit.
+The models differ mainly at ingress and egress, in features lasting minutes (Figure~\ref{fig:main}c, d), so
+1-minute cadence is the natural test. For the difference between a small-mode draw and a random sphere draw, one
+transit separates them at $\Delta\chi^2 = 25$ if the noise per 1-minute point is below $200 \pm 60$ and
+$300 \pm 60$~ppm. That comparison is unfair to the sphere, which would be refitted to new data. Refitting the
+sphere (mid-time, $b$, $a/R_\star$, limb darkening, radius) to noise-free 1-minute ringed transits from 40
+small-mode draws shrinks the median peak difference from 120 to 28~ppm (HIP~41378~f) and from 395 to 263~ppm
+(Kepler-51~b). The required noise falls to $38^{+9}_{-21}$ and $186^{+29}_{-33}$~ppm. Independent priors on limb
+darkening ($\pm0.05$) and $a/R_\star$ (2\%) help little (42 and 212~ppm). At 300~ppm per minute, roughly K2's
+precision for HIP~41378~f, one transit gives only 0.3--0.8$\sigma$ (1.1--2.3$\sigma$ with the priors), consistent
+with the inconclusive short-cadence result of \citet{Akinsanmi2020}. Kepler-51~b needs about nine times Kepler's
+per-minute precision.
 
 \section{Conclusions}
 
-Current Kepler and K2 photometry cannot distinguish rings from a puffy sphere for HIP~41378~f or Kepler-51~b. The
-evidence mildly favors the sphere ($\ln K \approx -1.9$). Ringed solutions that restore normal densities require rocky
-rings extending beyond the Roche limit, which is physically disfavored. Short-cadence photometry at ingress and egress
-is the most direct test. ExoRingPy is available on PyPI, and all data, scripts and posterior samples are at
+Kepler and K2 long-cadence photometry cannot distinguish rings from a puffy sphere for either planet. The Roche
+limit rules out the ringed small-planet solution for Kepler-51~b, but for HIP~41378~f it only disfavors rings made of
+particles denser than $\sim$2~g~cm$^{-3}$. A refitted sphere absorbs most of the ring signature of HIP~41378~f
+and about 40\% of Kepler-51~b's, so photometric ring tests need up to five times better precision than
+fixed-model comparisons suggest. For HIP~41378~f that means $\sim$40~ppm per minute, roughly ten times better than K2,
+so ring tests should not rest on fixed-model forecasts. Data, code and posterior samples are at
 \url{https://github.com/vtech-ux/superpuff-rings}.
 %% TODO at submission: make the repository public, archive it on Zenodo, and cite the DOI here.
 
 \begin{figure}[ht!]
 \centering
 \includegraphics[width=\linewidth]{rnaas_figure.pdf}
-\caption{Left: HIP~41378~f; right: Kepler-51~b. (a, b) Stacked, detrended photometry (gray; black: binned) with the
-maximum-likelihood puffy-sphere (orange, solid) and ringed (blue, dashed) models, and the Bayes factor. (c, d)
-Ringed minus sphere at 1-minute cadence: best fits (line) and the 16--84\% range of 60 random pairs of posterior
-draws (band). (e, f) Posteriors on the planet's own radius, using $R_\star = 1.30$ and $0.94\,R_\odot$.
+\caption{Left: HIP~41378~f; right: Kepler-51~b. (a, b) Stacked photometry (gray; black: binned) with the
+maximum-likelihood sphere (orange) and best small-planet ringed model (blue, dashed). (c, d) Ringed minus sphere
+at 1-minute cadence, against the best-fit sphere (faint) and against a sphere refitted to the ringed curve
+(solid). (e, f) Posteriors on the planet's own radius ($R_\star = 1.30$ and $0.94\,R_\odot$).
 \label{fig:main}}
 \end{figure}
 
 %% AAS requires disclosure of AI assistance. Edit to describe what was actually done.
 \begin{acknowledgments}
-This paper includes data collected by the Kepler and K2 missions, obtained from MAST. Funding for the Kepler and K2
-missions is provided by NASA's Science Mission Directorate. The author used an AI assistant (Claude, Anthropic) to help
-write analysis code and draft text; all results were checked and are the author's responsibility.
+This paper uses Kepler and K2 data from MAST. I used an AI assistant (Claude, Anthropic) to help write analysis
+code and draft text; I checked all results and take responsibility for them.
 \end{acknowledgments}
 
-\software{ExoRingPy, batman \citep{Kreidberg2015}, pyPplusS \citep{Rein2019}, dynesty \citep{Speagle2020},
-emcee \citep{ForemanMackey2013}, lightkurve, NumPy, SciPy, Matplotlib}
+\software{ExoRingPy, dynesty \citep{Speagle2020}, lightkurve, NumPy, SciPy, Matplotlib}
 
 \begin{thebibliography}{}
 \bibitem[Akinsanmi et al.(2020)]{Akinsanmi2020} Akinsanmi, B., Santos, N. C., Faria, J. P., et al. 2020, A\&A, 635, L8
-\bibitem[Alam et al.(2022)]{Alam2022} Alam, M. K., Kirk, J., Dressing, C. D., et al. 2022, ApJL, 927, L5
-\bibitem[Borucki et al.(2010)]{Borucki2010} Borucki, W. J., Koch, D., Basri, G., et al. 2010, Science, 327, 977
-\bibitem[Foreman-Mackey et al.(2013)]{ForemanMackey2013} Foreman-Mackey, D., Hogg, D. W., Lang, D., \& Goodman, J. 2013, PASP, 125, 306
+\bibitem[Borucki et al.(2010)]{Borucki2010} Borucki, W. J., Koch, D., Basri, G., et al. 2010, Sci, 327, 977
 \bibitem[Grouffal et al.(2026)]{Grouffal2026} Grouffal, S., Santerne, A., Dumusque, X., et al. 2026, A\&A, 710, A275
 \bibitem[Howell et al.(2014)]{Howell2014} Howell, S. B., Sobeck, C., Haas, M., et al. 2014, PASP, 126, 398
 \bibitem[Kass \& Raftery(1995)]{Kass1995} Kass, R. E., \& Raftery, A. E. 1995, JASA, 90, 773
 \bibitem[Kipping(2013)]{Kipping2013} Kipping, D. M. 2013, MNRAS, 435, 2152
 \bibitem[Kreidberg(2015)]{Kreidberg2015} Kreidberg, L. 2015, PASP, 127, 1161
 \bibitem[Libby-Roberts et al.(2020)]{LibbyRoberts2020} Libby-Roberts, J. E., Berta-Thompson, Z. K., D\'esert, J.-M., et al. 2020, AJ, 159, 57
-\bibitem[Lu et al.(2025)]{Lu2025} Lu, T., Li, G., Cassese, B., \& Lin, D. N. C. 2025, ApJ, 980, 39
 \bibitem[Masuda(2014)]{Masuda2014} Masuda, K. 2014, ApJ, 783, 53
 \bibitem[Masuda et al.(2024)]{Masuda2024} Masuda, K., Libby-Roberts, J. E., Livingston, J. H., et al. 2024, AJ, 168, 294
 \bibitem[Piro \& Vissapragada(2020)]{Piro2020} Piro, A. L., \& Vissapragada, S. 2020, AJ, 159, 131
@@ -158,6 +127,7 @@ emcee \citep{ForemanMackey2013}, lightkurve, NumPy, SciPy, Matplotlib}
 \bibitem[Santerne et al.(2019)]{Santerne2019} Santerne, A., Malavolta, L., Kosiarek, M. R., et al. 2019, arXiv:1911.07355
 \bibitem[Speagle(2020)]{Speagle2020} Speagle, J. S. 2020, MNRAS, 493, 3132
 \bibitem[Vanderburg et al.(2016)]{Vanderburg2016} Vanderburg, A., Becker, J. C., Kristiansen, M. H., et al. 2016, ApJL, 827, L10
+\bibitem[Zuluaga et al.(2026)]{Zuluaga2026} Zuluaga, J. I., Numpaque, S., Kipping, D. M., \& Alvarado-Montes, J. A. 2026, arXiv:2609.25234
 \end{thebibliography}
 
 \end{document}
