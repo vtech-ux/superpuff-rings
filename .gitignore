@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+# LaTeX build output
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz

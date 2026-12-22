@@ -1,0 +1,125 @@
+[hip41378f_sphere] 266 data points, 6 parameters
+[hip41378f_sphere] nested sampling: ln Z = 2094.29 +/- 0.26, max ln L = 2116.84, 186301 calls, 579 s
+The chain is shorter than 50 times the integrated autocorrelation time for 6 parameter(s). Use this estimate with caution and run a longer chain!
+N/50 = 60;
+tau: [123.04335946 228.44812536 217.22608213 115.37629099 112.66581228
+ 212.5065794 ]
+[hip41378f_sphere] MCMC: acceptance 0.32, autocorrelation times [123. 228. 217. 115. 113. 213.], 394 s
+parameter           median    -1sigma    +1sigma
+t0              6.2457e-05   0.000303   0.000299
+b                  0.18823      0.117     0.0839
+a                   229.68       4.35       3.38
+q1                 0.27205     0.0322     0.0316
+q2                 0.36695     0.0471     0.0555
+rp                0.066029   0.000231   0.000337
+max log-likelihood = 2116.79, BIC = -4200.07, mean acceptance = 0.32
+[hip41378f_rings] 266 data points, 10 parameters
+[hip41378f_rings] nested sampling: ln Z = 2092.37 +/- 0.21, max ln L = 2117.21, 387692 calls, 3453 s
+The chain is shorter than 50 times the integrated autocorrelation time for 10 parameter(s). Use this estimate with caution and run a longer chain!
+N/50 = 80;
+tau: [356.40324629 394.0318318  413.57374958 403.17625471 400.5153873
+ 440.35985362 437.0672621  400.68702814 424.59373976 382.68952081]
+[hip41378f_rings] MCMC: acceptance 0.05, autocorrelation times [356. 394. 414. 403. 401. 440. 437. 401. 425. 383.], 733 s
+parameter           median    -1sigma    +1sigma
+t0             -4.7017e-05   0.000316   0.000397
+b                  0.16696       0.11      0.166
+a                   230.52       9.93       3.12
+q1                 0.26516     0.0434     0.0359
+q2                  0.3767     0.0574     0.0756
+rp                0.029941    0.00481     0.0315
+r_out               2.4479      0.245      0.472
+r_in_frac          0.13799     0.0994      0.709
+ring_inc            28.657       17.8       13.6
+ring_pa            -36.185       44.8       65.4
+max log-likelihood = 2117.24, BIC = -4178.64, mean acceptance = 0.05
+[kepler51b_sphere] 354 data points, 6 parameters
+[kepler51b_sphere] nested sampling: ln Z = 2551.32 +/- 0.24, max ln L = 2570.76, 162100 calls, 612 s
+The chain is shorter than 50 times the integrated autocorrelation time for 6 parameter(s). Use this estimate with caution and run a longer chain!
+N/50 = 60;
+tau: [108.08480901 203.37362714 187.92133771 151.47622201 153.93443961
+ 190.66043446]
+[kepler51b_sphere] MCMC: acceptance 0.31, autocorrelation times [108. 203. 188. 151. 154. 191.], 474 s
+parameter           median    -1sigma    +1sigma
+t0             -1.7069e-05   0.000181   0.000178
+b                   0.2518      0.145       0.13
+a                   62.048       2.57       1.55
+q1                 0.36033     0.0862       0.11
+q2                 0.32626     0.0897      0.104
+rp                0.072608    0.00065   0.000864
+max log-likelihood = 2570.81, BIC = -5106.40, mean acceptance = 0.31
+[kepler51b_rings] 354 data points, 10 parameters
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=15540, pipe_handle=2832)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                                     source_process=source_process)
+  File "<python>\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        source_process, handle, target_process,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        0, inheritable, _winapi.DUPLICATE_SAME_ACCESS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=15540, pipe_handle=740)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                                     source_process=source_process)
+  File "<python>\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        source_process, handle, target_process,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        0, inheritable, _winapi.DUPLICATE_SAME_ACCESS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=15540, pipe_handle=1792)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                                     source_process=source_process)
+  File "<python>\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        source_process, handle, target_process,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        0, inheritable, _winapi.DUPLICATE_SAME_ACCESS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=15540, pipe_handle=3572)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                                     source_process=source_process)
+  File "<python>\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        source_process, handle, target_process,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        0, inheritable, _winapi.DUPLICATE_SAME_ACCESS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=15540, pipe_handle=1836)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                                     source_process=source_process)
+  File "<python>\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        source_process, handle, target_process,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        0, inheritable, _winapi.DUPLICATE_SAME_ACCESS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied

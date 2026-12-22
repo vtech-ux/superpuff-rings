@@ -1,0 +1,2 @@
+[kepler51b_rings] 354 data points, 10 parameters
+[kepler51b_rings] nested sampling: ln Z = 2549.52 +/- 0.20, max ln L = 2571.28, 339416 calls, 250304 s
