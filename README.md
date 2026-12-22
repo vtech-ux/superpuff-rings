@@ -1,37 +1,51 @@
 # Are super-puffs ringed? HIP 41378 f and Kepler-51 b
 
-This repository contains the analysis code, data and results for the research note *Rings or Puffy Spheres? Bayesian Evidence from Kepler and K2 Photometry of HIP 41378 f and Kepler-51 b*.
+This repository contains the analysis code, data and results for the research note *Refitting Hides the Rings: Testing Ringed Super-puff Models for HIP 41378 f and Kepler-51 b*.
 
 It is a Bayesian comparison of two explanations for two very-low-density planets. One is a puffy, ringless sphere. The other is a smaller planet with opaque rings. Light curves are computed with [ExoRingPy](https://pypi.org/project/exoringpy/) ([docs](https://exoringpy.vercel.app/)).
 
 | Target | Data | ln K (rings / sphere) | Ringed-mode planet radius |
 |---|---|---|---|
-| HIP 41378 f | K2 C5 + C18, 2 transits | −1.93 ± 0.33 | 4.3 R⊕ (80% of posterior) |
-| Kepler-51 b | Kepler Q1–17, 29 transits | −1.80 ± 0.31 | 3.4 R⊕ (83% of posterior) |
+| HIP 41378 f | K2 C5 + C18, 2 transits | −1.93 ± 0.33 | 4.2 R⊕ (80% of posterior) |
+| Kepler-51 b | Kepler Q1–17, 29 transits | −1.80 ± 0.31 | 3.3 R⊕ (83% of posterior) |
 
-For both planets the data mildly favour the sphere. The ringed solutions that restore normal densities need rocky rings reaching beyond the Roche limit. The two models differ mostly in short features at ingress and egress, which 30-minute exposures smear out. A single 1-minute-cadence transit with about 190 ppm per point (HIP 41378 f) or 300 ppm per point (Kepler-51 b) would separate them at 5σ.
+For both planets the data mildly favour the sphere. The best fits leave χ²/N ≈ 1.4, so treat these Bayes factors as indicative. For Kepler-51 b the ringed solutions need rings beyond the Roche limit. For HIP 41378 f at 25 M⊕ the rings fit inside the limit if the particles are less dense than about 2 g cm⁻³.
+
+The forecast asks how precise a single 1-minute-cadence transit must be to separate the models at 5σ:
+
+| Noise per 1-min point for 5σ | HIP 41378 f | Kepler-51 b |
+|---|---|---|
+| Fixed posterior draws | ~200 ppm | ~300 ppm |
+| Sphere refitted to the ringed curve | ~40 ppm | ~190 ppm |
+
+A refitted sphere absorbs much of the ring signature, so comparisons between fixed models overstate how easily photometry can rule out rings.
 
 ![Summary figure](figures/rnaas_figure.png)
 
 ## Reproduce
 
+The note's results come from the `v1` run: long-cadence data with white noise. Set `SUPERPUFF_RUN=v1` for every script.
+
 ```bash
-pip install -r requirements.txt      # pins exoringpy==0.1.0, the version used for these results
-python prepare_data.py               # download, detrend and stack the Kepler/K2 light curves
-python run_inference.py              # nested sampling + MCMC (many hours; uses 15 processes)
-python analyze.py                    # evidence, densities, Roche limits, figures
-python forecast.py                   # photometric precision needed to decide
-python make_rnaas_figure.py          # the summary figure
+pip install -r requirements.txt               # pins exoringpy==0.1.0, the version used for these results
+export SUPERPUFF_RUN=v1                       # PowerShell: $env:SUPERPUFF_RUN = "v1"
+python prepare_data.py --cadence long         # download, detrend and stack the Kepler/K2 light curves
+python run_inference.py                       # nested sampling + MCMC (many hours; uses 15 processes)
+python analyze.py                             # evidence, densities, Roche limits, figures
+python forecast.py                            # refit forecast -> results/forecast_refit.json (slow)
+python make_rnaas_figure.py                   # the summary figure
 ```
 
-The repository already contains every sampling output, so you can skip `run_inference.py` and run the last three scripts directly.
+The repository already contains every sampling output and the forecast results. You can skip `run_inference.py` and `forecast.py` and run `analyze.py` and `make_rnaas_figure.py` directly.
+
+`run_inference.py` also supports likelihoods with a jitter term (`lc_jitter`, `sc_jitter`) and a Gaussian-process term (`sc_gp`). The `sc_*` runs need short-cadence data from `python prepare_data.py --cadence best`. The note does not use these runs.
 
 ## Contents
 
 | Path | What it holds |
 |---|---|
 | `data/` | detrended, stacked light curves (`.npz`) and their metadata (`.json`) |
-| `results/` | nested-sampling and MCMC samples, `summary.json`, `forecast.json`, run logs |
+| `results/` | nested-sampling and MCMC samples, `summary.json`, `forecast_refit.json` (the forecast used in the note), the older `forecast.json`, run logs |
 | `figures/` | all plots, including `rnaas_figure.pdf` |
 | `rnaas/` | the research note (AASTeX) and its figure |
 
